@@ -1,5 +1,6 @@
-.idea/
-__pycache__/
-*.pyc
+node_modules
+.next
+.env
+.env*.local
+*.log
 .DS_Store
-backend/models/

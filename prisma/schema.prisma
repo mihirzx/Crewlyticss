@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         String    // "manager" or "member"
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  ownedTasks   Task[]    @relation("TaskOwner")
+  userSkills   UserSkill[]
+  availabilityBlocks AvailabilityBlock[]
+
+  @@map("users")
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  userSkills UserSkill[]
+  taskSkills TaskSkill[]
+
+  @@map("skills")
+}
+
+model UserSkill {
+  userId  String @map("user_id")
+  skillId String @map("skill_id")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([userId, skillId])
+  @@map("user_skills")
+}
+
+model Task {
+  id              String    @id @default(cuid())
+  title           String
+  description     String?
+  ownerId         String    @map("owner_id")
+  status          String    // "todo" | "in_progress" | "done"
+  dueDate         DateTime? @map("due_date")
+  estimatedHours  Float     @map("estimated_hours")
+  complexity      Int       // 1-5
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  owner   User       @relation("TaskOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  taskSkills TaskSkill[]
+
+  @@map("tasks")
+}
+
+model TaskSkill {
+  taskId  String @map("task_id")
+  skillId String @map("skill_id")
+
+  task  Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, skillId])
+  @@map("task_skills")
+}
+
+model AvailabilityBlock {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  startDateTime DateTime @map("start_date_time")
+  endDateTime   DateTime @map("end_date_time")
+  type          String   // "work" or "pto"
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("availability_blocks")
+}
