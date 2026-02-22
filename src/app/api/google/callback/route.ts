@@ -7,7 +7,6 @@ import { syncFromGoogle } from '@/lib/google/syncService';
 export const runtime = 'nodejs';
 
 export async function GET(request: Request) {
-  console.log('[Google OAuth] Callback hit');
   const url = new URL(request.url);
   const appBaseUrl = process.env.NEXTAUTH_URL ?? `${url.protocol}//${url.host}`;
   const code = url.searchParams.get('code');
@@ -37,14 +36,12 @@ export async function GET(request: Request) {
     if (!token.access_token) {
       return NextResponse.json({ error: 'Google token exchange failed' }, { status: 400 });
     }
-    console.log('[Google OAuth] Tokens received');
 
     await upsertGoogleTokens({
       accessToken: token.access_token,
       refreshToken: token.refresh_token ?? null,
       expiryDate: token.expiry_date ?? null,
     });
-    console.log('[Google OAuth] Tokens saved');
 
     try {
       await startWatchChannel();

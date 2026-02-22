@@ -9,17 +9,25 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const users = await prisma.user.findMany({
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      userSkills: { include: { skill: true } },
-    },
-  });
+  try {
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        userSkills: { include: { skill: true } },
+      },
+    });
 
-  return NextResponse.json(users);
+    return NextResponse.json(users);
+  } catch (e) {
+    console.error('Failed to load users', e);
+    return NextResponse.json(
+      { error: 'Failed to load users. Check database connection.' },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: Request) {
@@ -29,7 +37,7 @@ export async function POST(request: Request) {
   }
 
   const role = (session.user as { role?: string }).role;
-  if (role !== 'manager') {
+  if (role?.toLowerCase() !== 'manager') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 

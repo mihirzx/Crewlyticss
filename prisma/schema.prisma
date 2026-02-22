@@ -62,6 +62,7 @@ model Task {
 
   owner   User       @relation("TaskOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   taskSkills TaskSkill[]
+  syncMap TaskSyncMap?
 
   @@map("tasks")
 }
@@ -87,4 +88,32 @@ model AvailabilityBlock {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("availability_blocks")
+}
+
+model GoogleIntegration {
+  id           String    @id @default(cuid())
+  accessToken  String    @map("access_token")
+  refreshToken String?   @map("refresh_token")
+  expiryDate   DateTime? @map("expiry_date")
+  syncToken    String?   @map("sync_token")
+  channelId    String?   @map("channel_id")
+  resourceId   String?   @map("resource_id")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("google_integration")
+}
+
+model TaskSyncMap {
+  id               String    @id @default(cuid())
+  taskId           String    @unique @map("task_id")
+  googleEventId    String    @unique @map("google_event_id")
+  recurringMasterEventId String? @map("recurring_master_event_id")
+  lastSyncedAt     DateTime  @default(now()) @map("last_synced_at")
+  lastGoogleUpdated DateTime? @map("last_google_updated")
+  lastLocalUpdated DateTime? @map("last_local_updated")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@map("task_sync_map")
 }

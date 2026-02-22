@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
+import { SyncGoogleCalendarButton } from '@/components/SyncGoogleCalendarButton';
 
 const IconTrendingUp = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>;
 const IconAlert = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-rose-500"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>;
@@ -29,23 +30,54 @@ export function TeamDashboard() {
   const [users, setUsers] = useState<BackendUser[]>([]);
   const [summary, setSummary] = useState<TeamSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const memberUsers = useMemo(
-    () => users.filter((u) => u.role !== 'manager'),
+    () => users.filter((u) => u.role.toLowerCase() !== 'manager'),
     [users]
   );
 
   useEffect(() => {
-    Promise.all([fetch('/api/users'), fetch('/api/team/summary')])
-      .then(async ([usersRes, summaryRes]) => {
-        const usersData = await usersRes.json().catch(() => []);
-        const summaryData = await summaryRes.json().catch(() => []);
+    async function loadDashboardData() {
+      setLoading(true);
+      setError(null);
 
-        setUsers(Array.isArray(usersData) ? usersData : []);
-        setSummary(Array.isArray(summaryData) ? summaryData : []);
-      })
-      .finally(() => {
+      try {
+        const [usersRes, summaryRes] = await Promise.all([
+          fetch('/api/users'),
+          fetch('/api/team/summary'),
+        ]);
+
+        const usersPayload = await usersRes.json().catch(() => null);
+        const summaryPayload = await summaryRes.json().catch(() => null);
+
+        if (!usersRes.ok) {
+          throw new Error(
+            (usersPayload as { error?: string } | null)?.error ??
+              `Failed to load users (${usersRes.status})`
+          );
+        }
+
+        if (!summaryRes.ok) {
+          throw new Error(
+            (summaryPayload as { error?: string } | null)?.error ??
+              `Failed to load team summary (${summaryRes.status})`
+          );
+        }
+
+        setUsers(Array.isArray(usersPayload) ? usersPayload : []);
+        setSummary(Array.isArray(summaryPayload) ? summaryPayload : []);
+      } catch (e) {
+        const message =
+          e instanceof Error ? e.message : 'Failed to load dashboard data';
+        setError(message);
+        setUsers([]);
+        setSummary([]);
+      } finally {
         setLoading(false);
-      });
+      }
+    }
+
+    void loadDashboardData();
   }, []);
 
   const summaryByUserId = useMemo(() => {
@@ -124,6 +156,7 @@ export function TeamDashboard() {
         </div>
         <div className="flex gap-3">
           <button className="bg-white border border-slate-200 text-slate-600 px-5 py-2.5 rounded-2xl font-bold text-sm shadow-sm hover:bg-slate-50 transition">Export PDF</button>
+          <SyncGoogleCalendarButton />
           <button
             onClick={addMember}
             disabled={addingMember}
@@ -131,7 +164,9 @@ export function TeamDashboard() {
           >
             {addingMember ? 'Adding...' : 'Add Member'}
           </button>
-          <button className="bg-blue-600 text-white px-5 py-2.5 rounded-2xl font-bold text-sm shadow-lg shadow-blue-200 hover:bg-blue-700 transition">Update Availability</button>
+          <Link href="/availability" className="bg-blue-600 text-white px-5 py-2.5 rounded-2xl font-bold text-sm shadow-lg shadow-blue-200 hover:bg-blue-700 transition">
+            Update Availability
+          </Link>
         </div>
       </div>
 
@@ -194,10 +229,17 @@ export function TeamDashboard() {
                 </td>
               </tr>
             )}
-            {!loading && memberUsers.length === 0 && (
+            {!loading && !error && memberUsers.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-8 py-6 text-sm text-slate-500">
                   No team members found.
+                </td>
+              </tr>
+            )}
+            {!loading && error && (
+              <tr>
+                <td colSpan={5} className="px-8 py-6 text-sm text-rose-600">
+                  {error}
                 </td>
               </tr>
             )}

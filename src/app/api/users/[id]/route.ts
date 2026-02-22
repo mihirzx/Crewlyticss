@@ -42,7 +42,7 @@ export async function PATCH(
   }
 
   const role = (session.user as { role?: string }).role;
-  if (role !== 'manager') {
+  if (role?.toLowerCase() !== 'manager') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
@@ -97,7 +97,7 @@ export async function DELETE(
   }
 
   const role = (session.user as { role?: string }).role;
-  if (role !== 'manager') {
+  if (role?.toLowerCase() !== 'manager') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
