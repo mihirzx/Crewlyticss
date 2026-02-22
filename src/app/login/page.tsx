@@ -63,10 +63,8 @@ function LoginForm() {
           <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-blue-200">
             <div className="w-6 h-6 border-4 border-white rounded-full border-t-transparent animate-spin-slow" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
-            Welcome Back
-          </h1>
-          <p className="text-slate-500 text-sm mt-1">Availability + Task Reassignment</p>
+          <h1 className="text-4xl font-black text-black tracking-tight">Crewlytics</h1>
+          <p className="text-slate-500 text-sm mt-1">Welcome Back</p>
         </div>
 
         {/* Login Card */}

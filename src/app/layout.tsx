@@ -3,8 +3,8 @@ import { SessionProvider } from '@/components/SessionProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Availability + Task Reassignment Hub',
-  description: 'Team capacity and workload management',
+  title: 'Crewlytics',
+  description: 'Crewlytics - team capacity and workload management',
 };
 
 export default function RootLayout({
