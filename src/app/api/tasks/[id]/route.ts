@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { syncDeleteToGoogle, syncToGoogle } from '@/lib/google/syncService';
 
 export async function GET(
   _request: Request,
@@ -78,6 +79,10 @@ export async function PATCH(
       },
     });
 
+    syncToGoogle(task.id).catch((err) => {
+      console.error('Google sync on task update failed (non-fatal)', err);
+    });
+
     return NextResponse.json(task);
   } catch (e) {
     console.error(e);
@@ -97,6 +102,7 @@ export async function DELETE(
   const { id } = await params;
 
   try {
+    await syncDeleteToGoogle(id);
     await prisma.task.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch (e) {

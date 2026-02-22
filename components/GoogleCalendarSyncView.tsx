@@ -54,6 +54,7 @@ export function GoogleCalendarSyncView(props: {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
   const [summary, setSummary] = useState<SyncSummary | null>(props.initialSummary ?? null);
   const [error, setError] = useState<string | null>(props.initialError ?? null);
 
@@ -97,6 +98,26 @@ export function GoogleCalendarSyncView(props: {
     }
   }
 
+  async function disconnectGoogle() {
+    setDisconnecting(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/google/disconnect', { method: 'POST' });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error ?? `Disconnect failed (${res.status})`);
+      }
+      setConnected(false);
+      setEvents([]);
+      setSummary(null);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Disconnect failed';
+      setError(message);
+    } finally {
+      setDisconnecting(false);
+    }
+  }
+
   useEffect(() => {
     void loadEvents();
   }, []);
@@ -124,9 +145,26 @@ export function GoogleCalendarSyncView(props: {
               Connect Google
             </a>
           )}
+          {connected && (
+            <>
+              <a
+                href="/api/google/auth?force_select=1"
+                className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-blue-700"
+              >
+                Switch Google Account
+              </a>
+              <button
+                onClick={disconnectGoogle}
+                disabled={disconnecting}
+                className="bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 hover:bg-slate-50"
+              >
+                {disconnecting ? 'Signing Out...' : 'Sign out of Google'}
+              </button>
+            </>
+          )}
           <button
             onClick={syncNow}
-            disabled={syncing}
+            disabled={syncing || !connected}
             className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 hover:bg-emerald-700"
           >
             {syncing ? 'Syncing...' : 'Sync Now'}

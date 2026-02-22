@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { syncToGoogle } from '@/lib/google/syncService';
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -56,6 +57,10 @@ export async function POST(request: Request) {
         owner: { select: { id: true, name: true, email: true } },
         taskSkills: { include: { skill: true } },
       },
+    });
+
+    syncToGoogle(task.id).catch((err) => {
+      console.error('Google sync on task create failed (non-fatal)', err);
     });
 
     return NextResponse.json(task);

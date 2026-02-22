@@ -15,7 +15,11 @@ interface Suggestion {
   projectedWorkloadScoreAfter: number;
 }
 
-export function TaskDetailClient({ task }: { task: any }) {
+type TaskDetail = {
+  id: string;
+};
+
+export function TaskDetailClient({ task }: { task: TaskDetail }) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);

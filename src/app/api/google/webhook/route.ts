@@ -34,13 +34,9 @@ export async function POST(request: Request) {
   }
 
   // Return immediately, run incremental sync asynchronously.
-  syncFromGoogle()
-    .then((summary) => {
-      console.log('Webhook sync complete', summary);
-    })
-    .catch((e) => {
-      console.error('Webhook syncFromGoogle failed', e);
-    });
+  void syncFromGoogle().catch((e) => {
+    console.error('Webhook syncFromGoogle failed', e);
+  });
 
   return NextResponse.json({ ok: true }, { status: 200 });
 }

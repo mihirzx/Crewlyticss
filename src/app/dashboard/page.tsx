@@ -8,7 +8,7 @@ export default async function DashboardPage() {
   if (!session) redirect('/login');
 
   const role = (session.user as { role?: string }).role;
-  if (role !== 'manager') {
+  if (role?.toLowerCase() !== 'manager') {
     return (
       <div className="p-6">
         <p className="text-gray-600">

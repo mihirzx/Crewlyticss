@@ -11,17 +11,37 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const userId = searchParams.get('userId');
+  const role = (session.user as { role?: string }).role;
 
-  if (!userId) {
-    return NextResponse.json({ error: 'userId is required' }, { status: 400 });
+  try {
+    if (!userId) {
+      if (role?.toLowerCase() !== 'manager') {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      }
+
+      const blocks = await prisma.availabilityBlock.findMany({
+        include: {
+          user: { select: { id: true, name: true, email: true, role: true } },
+        },
+        orderBy: [{ startDateTime: 'asc' }],
+      });
+
+      return NextResponse.json(blocks);
+    }
+
+    const blocks = await prisma.availabilityBlock.findMany({
+      where: { userId },
+      orderBy: { startDateTime: 'asc' },
+    });
+
+    return NextResponse.json(blocks);
+  } catch (e) {
+    console.error('Failed to load availability blocks', e);
+    return NextResponse.json(
+      { error: 'Failed to load availability. Check database connection.' },
+      { status: 500 }
+    );
   }
-
-  const blocks = await prisma.availabilityBlock.findMany({
-    where: { userId },
-    orderBy: { startDateTime: 'asc' },
-  });
-
-  return NextResponse.json(blocks);
 }
 
 export async function POST(request: Request) {
