@@ -17,9 +17,22 @@ interface Suggestion {
 
 type TaskDetail = {
   id: string;
+  title?: string;
+  status?: string;
+  complexity?: number;
+  dueDate?: string | null;
+  owner?: {
+    name?: string;
+  };
 };
 
-export function TaskDetailClient({ task }: { task: TaskDetail }) {
+export function TaskDetailClient({
+  task,
+  canUseML = false,
+}: {
+  task: TaskDetail;
+  canUseML?: boolean;
+}) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -55,21 +68,56 @@ export function TaskDetailClient({ task }: { task: TaskDetail }) {
     }
   }
 
+  if (!canUseML) {
+    return (
+      <div className="bg-slate-50 rounded-3xl border border-slate-200 p-6 max-w-3xl">
+        <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Task Details</p>
+        <h2 className="text-2xl font-bold text-slate-900 mt-2">{task.title ?? 'Task'}</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4">
+            <p className="text-xs text-slate-500 uppercase font-bold tracking-widest">Status</p>
+            <p className="text-sm font-semibold text-slate-800 mt-2">
+              {(task.status ?? 'in_progress').replace(/_/g, ' ')}
+            </p>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-2xl p-4">
+            <p className="text-xs text-slate-500 uppercase font-bold tracking-widest">Complexity</p>
+            <p className="text-sm font-semibold text-slate-800 mt-2">
+              {task.complexity ?? 0}/5
+            </p>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-2xl p-4">
+            <p className="text-xs text-slate-500 uppercase font-bold tracking-widest">Due Date</p>
+            <p className="text-sm font-semibold text-slate-800 mt-2">
+              {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'Not set'}
+            </p>
+          </div>
+        </div>
+        <p className="text-sm text-slate-500 mt-5">
+          Assigned by {task.owner?.name ?? 'manager'}.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-[#F8FAFC] min-h-screen p-8">
       <div className="max-w-5xl mx-auto space-y-8">
-        
         {/* ML Action Banner */}
-        <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-[32px] p-8 shadow-2xl flex items-center justify-between">
+        <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-[32px] p-8 shadow-2xl flex items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-purple-400">
               <IconBrain />
-              <span className="text-xs font-bold uppercase tracking-[0.2em]">Neural Reassignment Engine</span>
+              <span className="text-xs font-bold uppercase tracking-[0.2em]">
+                Neural Reassignment Engine
+              </span>
             </div>
             <h2 className="text-white text-2xl font-bold">Find the Optimal Path</h2>
-            <p className="text-slate-400 text-sm max-w-md">Our ML model analyzes historical velocity, skill overlap, and predictive burnout risks.</p>
+            <p className="text-slate-400 text-sm max-w-md">
+              Our ML model analyzes historical velocity, skill overlap, and predictive burnout risks.
+            </p>
           </div>
-          <button 
+          <button
             onClick={loadSuggestions}
             disabled={loading}
             className="bg-white text-slate-900 px-8 py-4 rounded-2xl font-bold hover:bg-purple-50 transition-all shadow-lg active:scale-95 disabled:opacity-50"

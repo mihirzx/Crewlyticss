@@ -6,7 +6,7 @@ export default async function HomePage() {
   const session = await getServerSession(authOptions);
   if (session) {
     const role = (session.user as { role?: string }).role;
-    redirect(role === 'manager' ? '/dashboard' : '/dashboard');
+    redirect(role?.toLowerCase() === 'manager' ? '/dashboard' : '/employee');
   }
   redirect('/login');
 }

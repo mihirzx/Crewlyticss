@@ -11,11 +11,6 @@ export async function POST() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const role = (session.user as { role?: string }).role;
-  if (role?.toLowerCase() !== 'manager') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-  }
-
   try {
     const summary = await syncFromGoogle();
     return NextResponse.json({

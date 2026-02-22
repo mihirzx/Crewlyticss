@@ -12,25 +12,46 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const userId = searchParams.get('userId');
   const role = (session.user as { role?: string }).role;
+  const sessionUserId = (session.user as { id?: string }).id;
+  const isManager = role?.toLowerCase() === 'manager';
 
   try {
     if (!userId) {
-      if (role?.toLowerCase() !== 'manager') {
+      if (isManager) {
+        const blocks = await prisma.availabilityBlock.findMany({
+          include: {
+            user: { select: { id: true, name: true, email: true, role: true } },
+          },
+          orderBy: [{ startDateTime: 'asc' }],
+        });
+
+        return NextResponse.json(blocks);
+      }
+
+      if (!sessionUserId) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }
 
-      const blocks = await prisma.availabilityBlock.findMany({
+      const ownBlocks = await prisma.availabilityBlock.findMany({
+        where: { userId: sessionUserId },
         include: {
           user: { select: { id: true, name: true, email: true, role: true } },
         },
         orderBy: [{ startDateTime: 'asc' }],
       });
 
-      return NextResponse.json(blocks);
+      return NextResponse.json(ownBlocks);
+    }
+
+    if (!isManager && userId !== sessionUserId) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const blocks = await prisma.availabilityBlock.findMany({
       where: { userId },
+      include: {
+        user: { select: { id: true, name: true, email: true, role: true } },
+      },
       orderBy: { startDateTime: 'asc' },
     });
 
@@ -50,6 +71,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  const role = (session.user as { role?: string }).role;
+  const sessionUserId = (session.user as { id?: string }).id;
+  const isManager = role?.toLowerCase() === 'manager';
+
   try {
     const body = await request.json();
     const { userId, startDateTime, endDateTime, type } = body;
@@ -63,6 +88,12 @@ export async function POST(request: Request) {
 
     if (type !== 'work' && type !== 'pto') {
       return NextResponse.json({ error: 'type must be work or pto' }, { status: 400 });
+    }
+
+    if (!isManager) {
+      if (!sessionUserId || sessionUserId !== userId) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      }
     }
 
     const block = await prisma.availabilityBlock.create({

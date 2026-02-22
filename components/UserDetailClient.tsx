@@ -2,7 +2,23 @@
 
 import Link from 'next/link';
 
-const IconTrendingUp = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>;
+const IconTrendingUp = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="text-emerald-500"
+  >
+    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+    <polyline points="16 7 22 7 22 13" />
+  </svg>
+);
 
 type Task = {
   id: string;
@@ -37,11 +53,16 @@ export function UserDetailClient({ user, skills }: UserDetailClientProps) {
           </div>
 
           <div className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-50">
-            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Core Skills</h4>
+            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">
+              Core Skills
+            </h4>
             <div className="flex flex-wrap gap-2">
               {skills.length > 0 ? (
                 skills.slice(0, 8).map((skill) => (
-                  <span key={skill.id} className="px-3 py-1 bg-slate-50 text-slate-600 rounded-xl text-xs font-bold border border-slate-100">
+                  <span
+                    key={skill.id}
+                    className="px-3 py-1 bg-slate-50 text-slate-600 rounded-xl text-xs font-bold border border-slate-100"
+                  >
                     {skill.name}
                   </span>
                 ))
@@ -61,23 +82,27 @@ export function UserDetailClient({ user, skills }: UserDetailClientProps) {
               )}
 
               {tasks.map((task) => (
-                <div key={task.id} className="flex items-center justify-between p-5 bg-slate-50/50 rounded-2xl hover:bg-slate-50 transition border border-transparent hover:border-slate-100">
+                <Link
+                  key={task.id}
+                  href={`/tasks/${task.id}`}
+                  className="flex items-center justify-between p-5 bg-slate-50/50 rounded-2xl hover:bg-slate-50 transition border border-transparent hover:border-slate-100"
+                >
                   <div className="flex items-center gap-4">
                     <div className="w-2 h-10 bg-blue-500 rounded-full" />
                     <div>
-                      <Link href={`/tasks/${task.id}`} className="font-bold text-slate-800 text-sm hover:text-blue-700 hover:underline">
+                      <p className="font-bold text-slate-800 text-sm hover:text-blue-700">
                         {task.title}
-                      </Link>
+                      </p>
                       <p className="text-xs text-slate-400 font-medium">
                         {task.status ? task.status.replace(/_/g, ' ') : 'UNKNOWN'}
-                        {task.complexity ? ` • Complexity ${task.complexity}/5` : ''}
+                        {task.complexity ? ` - Complexity ${task.complexity}/5` : ''}
                       </p>
                     </div>
                   </div>
-                  <button className="p-2 text-slate-300 hover:text-blue-600 transition" aria-label="View task details">
+                  <span className="p-2 text-slate-300 hover:text-blue-600 transition">
                     <IconTrendingUp />
-                  </button>
-                </div>
+                  </span>
+                </Link>
               ))}
             </div>
           </div>
@@ -86,4 +111,3 @@ export function UserDetailClient({ user, skills }: UserDetailClientProps) {
     </div>
   );
 }
-

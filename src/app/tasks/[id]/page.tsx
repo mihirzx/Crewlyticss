@@ -13,6 +13,10 @@ export default async function TaskDetailPage({
   const session = await getServerSession(authOptions);
   if (!session) redirect('/login');
 
+  const role = (session.user as { role?: string }).role;
+  const userId = (session.user as { id?: string }).id;
+  const isManager = role?.toLowerCase() === 'manager';
+
   const { id } = await params;
 
   const task = await prisma.task.findUnique({
@@ -24,14 +28,20 @@ export default async function TaskDetailPage({
   });
 
   if (!task) notFound();
+  if (!isManager && task.ownerId !== userId) {
+    redirect('/employee');
+  }
 
   return (
     <div className="min-h-screen">
       <header className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-4">
-            <Link href={`/users/${task.ownerId}`} className="text-gray-600 hover:text-gray-900">
-              ← Back to {task.owner.name}
+            <Link
+              href={isManager ? `/users/${task.ownerId}` : '/employee'}
+              className="text-gray-600 hover:text-gray-900"
+            >
+              {isManager ? `Back to ${task.owner.name}` : 'Back to Employee'}
             </Link>
             <h1 className="text-xl font-semibold">{task.title}</h1>
           </div>
@@ -44,7 +54,10 @@ export default async function TaskDetailPage({
         </div>
       </header>
       <main className="p-6">
-        <TaskDetailClient task={JSON.parse(JSON.stringify(task))} />
+        <TaskDetailClient
+          task={JSON.parse(JSON.stringify(task))}
+          canUseML={isManager}
+        />
       </main>
     </div>
   );

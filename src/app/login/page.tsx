@@ -14,13 +14,25 @@ const IconUser = () => (
 );
 
 function LoginForm() {
+  const [selectedRole, setSelectedRole] = useState<'manager' | 'employee'>('manager');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') ?? '/dashboard';
+  const callbackUrl = searchParams.get('callbackUrl') ?? '/';
+
+  function useDemoCredentials(role: 'manager' | 'employee') {
+    setSelectedRole(role);
+    if (role === 'manager') {
+      setEmail('manager@example.com');
+      setPassword('password123');
+    } else {
+      setEmail('liam.brown.11@taskhub.local');
+      setPassword('Member123!');
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -59,6 +71,36 @@ function LoginForm() {
 
         {/* Login Card */}
         <div className="bg-white p-10 rounded-[32px] shadow-xl shadow-slate-200/60 border border-slate-100">
+          <div className="mb-5">
+            <p className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">
+              I am signing in as
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedRole('manager')}
+                className={`rounded-xl py-2 text-sm font-semibold border transition ${
+                  selectedRole === 'manager'
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-600 border-slate-200'
+                }`}
+              >
+                Manager
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedRole('employee')}
+                className={`rounded-xl py-2 text-sm font-semibold border transition ${
+                  selectedRole === 'employee'
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-600 border-slate-200'
+                }`}
+              >
+                Employee
+              </button>
+            </div>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
               <div className="flex items-center gap-2 bg-red-50 border border-red-100 p-3 rounded-2xl">
@@ -111,6 +153,23 @@ function LoginForm() {
             >
               {loading ? 'Authenticating...' : 'Sign In'}
             </button>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => useDemoCredentials('manager')}
+                className="text-xs font-semibold bg-slate-100 text-slate-700 rounded-xl py-2 hover:bg-slate-200 transition"
+              >
+                Use Manager Demo
+              </button>
+              <button
+                type="button"
+                onClick={() => useDemoCredentials('employee')}
+                className="text-xs font-semibold bg-slate-100 text-slate-700 rounded-xl py-2 hover:bg-slate-200 transition"
+              >
+                Use Employee Demo
+              </button>
+            </div>
           </form>
         </div>
 
@@ -120,7 +179,9 @@ function LoginForm() {
             Demo Access
           </p>
           <p className="text-center text-sm text-slate-500 mt-1">
-            manager@example.com <span className="mx-2 opacity-30">|</span> password123
+            manager@example.com / password123
+            <span className="mx-2 opacity-30">|</span>
+            liam.brown.11@taskhub.local / Member123!
           </p>
         </div>
       </div>

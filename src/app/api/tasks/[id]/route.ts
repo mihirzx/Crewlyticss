@@ -14,6 +14,9 @@ export async function GET(
   }
 
   const { id } = await params;
+  const role = (session.user as { role?: string }).role;
+  const userId = (session.user as { id?: string }).id;
+  const isManager = role?.toLowerCase() === 'manager';
 
   const task = await prisma.task.findUnique({
     where: { id },
@@ -25,6 +28,9 @@ export async function GET(
 
   if (!task) {
     return NextResponse.json({ error: 'Task not found' }, { status: 404 });
+  }
+  if (!isManager && task.ownerId !== userId) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   return NextResponse.json(task);
@@ -40,10 +46,49 @@ export async function PATCH(
   }
 
   const { id } = await params;
+  const role = (session.user as { role?: string }).role;
+  const userId = (session.user as { id?: string }).id;
+  const isManager = role?.toLowerCase() === 'manager';
 
   try {
+    const existing = await prisma.task.findUnique({
+      where: { id },
+      select: { ownerId: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: 'Task not found' }, { status: 404 });
+    }
+    if (!isManager && existing.ownerId !== userId) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const body = await request.json();
-    const { title, description, ownerId, status, dueDate, estimatedHours, complexity, skillIds } = body;
+    const {
+      title,
+      description,
+      ownerId,
+      status,
+      dueDate,
+      estimatedHours,
+      complexity,
+      skillIds,
+    } = body;
+
+    if (
+      !isManager &&
+      (title !== undefined ||
+        description !== undefined ||
+        ownerId !== undefined ||
+        dueDate !== undefined ||
+        estimatedHours !== undefined ||
+        complexity !== undefined ||
+        skillIds !== undefined)
+    ) {
+      return NextResponse.json(
+        { error: 'Employees can only update task status' },
+        { status: 403 }
+      );
+    }
 
     const data: {
       title?: string;
@@ -100,8 +145,24 @@ export async function DELETE(
   }
 
   const { id } = await params;
+  const role = (session.user as { role?: string }).role;
+  const isManager = role?.toLowerCase() === 'manager';
 
   try {
+    const existing = await prisma.task.findUnique({
+      where: { id },
+      select: { ownerId: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: 'Task not found' }, { status: 404 });
+    }
+    if (!isManager) {
+      return NextResponse.json(
+        { error: 'Only managers can delete tasks' },
+        { status: 403 }
+      );
+    }
+
     await syncDeleteToGoogle(id);
     await prisma.task.delete({ where: { id } });
     return NextResponse.json({ success: true });

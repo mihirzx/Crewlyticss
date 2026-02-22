@@ -11,11 +11,6 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const role = (session.user as { role?: string }).role;
-  if (role?.toLowerCase() !== 'manager') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-  }
-
   try {
     const integration = await prisma.googleIntegration.findFirst({
       orderBy: { createdAt: 'asc' },

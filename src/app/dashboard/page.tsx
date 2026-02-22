@@ -9,13 +9,7 @@ export default async function DashboardPage() {
 
   const role = (session.user as { role?: string }).role;
   if (role?.toLowerCase() !== 'manager') {
-    return (
-      <div className="p-6">
-        <p className="text-gray-600">
-          Only managers can view the team dashboard.
-        </p>
-      </div>
-    );
+    redirect('/employee');
   }
 
   return (

@@ -9,8 +9,11 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const role = (session.user as { role?: string }).role;
+  const userId = (session.user as { id?: string }).id;
 
   const tasks = await prisma.task.findMany({
+    where: role?.toLowerCase() === 'manager' ? undefined : { ownerId: userId },
     include: {
       owner: { select: { id: true, name: true, email: true } },
       taskSkills: { include: { skill: true } },
@@ -25,6 +28,13 @@ export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const role = (session.user as { role?: string }).role;
+  if (role?.toLowerCase() !== 'manager') {
+    return NextResponse.json(
+      { error: 'Only managers can create tasks' },
+      { status: 403 }
+    );
   }
 
   try {

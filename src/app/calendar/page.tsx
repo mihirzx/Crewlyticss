@@ -31,13 +31,8 @@ export default async function CalendarPage({
   if (!session) redirect('/login');
 
   const role = (session.user as { role?: string }).role;
-  if (role?.toLowerCase() !== 'manager') {
-    return (
-      <div className="p-6">
-        <p className="text-gray-600">Only managers can view Google Calendar sync.</p>
-      </div>
-    );
-  }
+  const backHref = role?.toLowerCase() === 'manager' ? '/dashboard' : '/employee';
+  const backLabel = role?.toLowerCase() === 'manager' ? 'Back to Dashboard' : 'Back to Employee';
 
   const initialSummary = {
     processedEvents: readNumber(searchParams, 'processed'),
@@ -60,10 +55,10 @@ export default async function CalendarPage({
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-4">
             <Link
-              href="/dashboard"
+              href={backHref}
               className="bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-2xl font-bold text-sm shadow-sm hover:bg-slate-50 transition"
             >
-              Back to Dashboard
+              {backLabel}
             </Link>
             <h1 className="text-xl font-semibold">Calendar Sync</h1>
           </div>

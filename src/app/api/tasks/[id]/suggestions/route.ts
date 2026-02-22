@@ -13,6 +13,13 @@ export async function GET(
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const role = (session.user as { role?: string }).role;
+  if (role?.toLowerCase() !== 'manager') {
+    return NextResponse.json(
+      { error: 'Only managers can access ML reassignment suggestions' },
+      { status: 403 }
+    );
+  }
 
   const { id: taskId } = await params;
   const now = new Date();
