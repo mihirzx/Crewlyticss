@@ -1,0 +1,160 @@
+{
+  "feature_columns": [
+    "assigned_hours",
+    "available_hours",
+    "workload_ratio",
+    "active_tasks",
+    "urgent_hours",
+    "deadline_pressure",
+    "meeting_hours",
+    "risk_score_current",
+    "overdue_tasks",
+    "tasks_completed_7d",
+    "task_age_avg_days"
+  ],
+  "label_column": "high_risk_next_week",
+  "high_risk_threshold": 0.4,
+  "recommended_threshold": 0.4,
+  "dataset_rows": 275,
+  "train_rows": 220,
+  "test_rows": 55,
+  "metrics_at_default_threshold_0_5": {
+    "accuracy": 0.7818181818181819,
+    "precision": 0.6666666666666666,
+    "recall": 0.8,
+    "f1": 0.7272727272727273,
+    "roc_auc": 0.8885714285714286
+  },
+  "metrics_at_effective_threshold": {
+    "accuracy": 0.7818181818181819,
+    "precision": 0.6333333333333333,
+    "recall": 0.95,
+    "f1": 0.76,
+    "roc_auc": 0.8885714285714286,
+    "threshold": 0.4
+  },
+  "metrics_by_threshold": {
+    "0.35": {
+      "accuracy": 0.7090909090909091,
+      "precision": 0.5588235294117647,
+      "recall": 0.95,
+      "f1": 0.7037037037037037,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.35
+    },
+    "0.40": {
+      "accuracy": 0.7818181818181819,
+      "precision": 0.6333333333333333,
+      "recall": 0.95,
+      "f1": 0.76,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.4
+    },
+    "0.45": {
+      "accuracy": 0.7636363636363637,
+      "precision": 0.6206896551724138,
+      "recall": 0.9,
+      "f1": 0.7346938775510204,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.45
+    },
+    "0.50": {
+      "accuracy": 0.7818181818181819,
+      "precision": 0.6666666666666666,
+      "recall": 0.8,
+      "f1": 0.7272727272727273,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.5
+    },
+    "0.55": {
+      "accuracy": 0.8,
+      "precision": 0.7142857142857143,
+      "recall": 0.75,
+      "f1": 0.7317073170731707,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.55
+    },
+    "0.60": {
+      "accuracy": 0.8,
+      "precision": 0.8,
+      "recall": 0.6,
+      "f1": 0.6857142857142857,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.6
+    },
+    "0.65": {
+      "accuracy": 0.8,
+      "precision": 0.8461538461538461,
+      "recall": 0.55,
+      "f1": 0.6666666666666666,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.65
+    },
+    "0.70": {
+      "accuracy": 0.7454545454545455,
+      "precision": 0.8,
+      "recall": 0.4,
+      "f1": 0.5333333333333333,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.7
+    },
+    "0.75": {
+      "accuracy": 0.7272727272727273,
+      "precision": 0.7777777777777778,
+      "recall": 0.35,
+      "f1": 0.4827586206896552,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.75
+    },
+    "0.80": {
+      "accuracy": 0.7090909090909091,
+      "precision": 0.75,
+      "recall": 0.3,
+      "f1": 0.42857142857142855,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.8
+    },
+    "0.85": {
+      "accuracy": 0.7090909090909091,
+      "precision": 0.8333333333333334,
+      "recall": 0.25,
+      "f1": 0.38461538461538464,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.85
+    },
+    "0.90": {
+      "accuracy": 0.6727272727272727,
+      "precision": 0.75,
+      "recall": 0.15,
+      "f1": 0.25,
+      "roc_auc": 0.8885714285714286,
+      "threshold": 0.9
+    }
+  },
+  "confusion_matrix_default_0_5": {
+    "tn": 27,
+    "fp": 8,
+    "fn": 4,
+    "tp": 16
+  },
+  "confusion_matrix_effective_threshold": {
+    "tn": 24,
+    "fp": 11,
+    "fn": 1,
+    "tp": 19
+  },
+  "coefficients": {
+    "assigned_hours": 0.23195263720786508,
+    "available_hours": -0.2152528063239374,
+    "workload_ratio": 0.16438165825870385,
+    "active_tasks": -0.26133811599953005,
+    "urgent_hours": -0.03646333899581045,
+    "deadline_pressure": -0.3700716524721941,
+    "meeting_hours": 0.0684698212281723,
+    "risk_score_current": 0.04203798280963266,
+    "overdue_tasks": 1.0604446605317235,
+    "tasks_completed_7d": 0.2707811415329384,
+    "task_age_avg_days": -0.010195847990616513
+  },
+  "intercept": -4.054836058590856
+}

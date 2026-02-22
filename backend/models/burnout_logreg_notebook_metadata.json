@@ -1,0 +1,38 @@
+{
+  "feature_columns": [
+    "assigned_hours",
+    "available_hours",
+    "workload_ratio",
+    "active_tasks",
+    "urgent_hours",
+    "deadline_pressure",
+    "meeting_hours",
+    "risk_score_current"
+  ],
+  "label_column": "high_risk_next_week",
+  "rows": 275,
+  "metrics_at_0_5": {
+    "accuracy": 0.7818181818181819,
+    "precision": 0.6538461538461539,
+    "recall": 0.85,
+    "f1": 0.7391304347826086,
+    "roc_auc": 0.8942857142857144
+  },
+  "best_threshold_by_f1": {
+    "threshold": 0.45,
+    "precision": 0.6785714285714286,
+    "recall": 0.95,
+    "f1": 0.7916666666666666
+  },
+  "coefficients": {
+    "assigned_hours": 0.2092295985807888,
+    "available_hours": -0.19734965644014837,
+    "workload_ratio": 0.14448594079990382,
+    "active_tasks": -0.02427121007515899,
+    "urgent_hours": -0.037546566012973084,
+    "deadline_pressure": -0.3841655393145553,
+    "meeting_hours": 0.019659867268206458,
+    "risk_score_current": 0.05039895001140208
+  },
+  "intercept": -3.960872850548458
+}

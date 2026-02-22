@@ -1,0 +1,7 @@
+move_index,task_id,task_title,est_hours,deadline_days,from_employee_id,to_employee_id,from_employee_name,to_employee_name,reason,from_ratio_before,from_ratio_after,to_ratio_before,to_ratio_after,status
+1,123,Task 123,1.0,1,24,9,Employee 24,Employee 9,Moved task 123 (priority 2) from employee 24 to 9; receiver had required skills and remained within capacity.,1.7514,1.7229,0.5886,0.6171,PENDING_MANAGER_APPROVAL
+2,124,Task 124,9.7,1,24,8,Employee 24,Employee 8,Moved task 124 (priority 3) from employee 24 to 8; receiver had required skills and remained within capacity.,1.7229,1.4457,0.6024,0.8333,PENDING_MANAGER_APPROVAL
+3,21,Task 21,2.7,3,3,9,Employee 3,Employee 9,Moved task 21 (priority 2) from employee 3 to 9; receiver had required skills and remained within capacity.,1.6675,1.6,0.6171,0.6943,PENDING_MANAGER_APPROVAL
+4,23,Task 23,16.1,2,3,18,Employee 3,Employee 18,Moved task 23 (priority 2) from employee 3 to 18; receiver had required skills and remained within capacity.,1.6,1.1975,0.4531,0.9563,PENDING_MANAGER_APPROVAL
+5,30,Task 30,10.1,4,5,9,Employee 5,Employee 9,Moved task 30 (priority 2) from employee 5 to 9; receiver had required skills and remained within capacity.,1.5167,1.18,0.6943,0.9829,PENDING_MANAGER_APPROVAL
+6,125,Task 125,8.5,1,24,16,Employee 24,Employee 16,Moved task 125 (priority 3) from employee 24 to 16; receiver had required skills and remained within capacity.,1.4457,1.2029,0.6687,0.9344,PENDING_MANAGER_APPROVAL

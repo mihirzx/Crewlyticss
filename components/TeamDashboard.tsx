@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
-import { Users, Clock, AlertTriangle, ChevronRight } from 'lucide-react'; // Basic icons
+import { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 
-interface TeamMemberSummary {
+const IconTrendingUp = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>;
+const IconAlert = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-rose-500"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>;
+
+type TeamSummary = {
   id: string;
   name: string;
   email: string;
@@ -13,143 +15,231 @@ interface TeamMemberSummary {
   loadHoursNext7Days: number;
   workloadScore: number;
   overloaded: boolean;
-}
+};
+
+type BackendUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+};
 
 export function TeamDashboard() {
-  const [members, setMembers] = useState<TeamMemberSummary[]>([]);
+  const [addingMember, setAddingMember] = useState(false);
+  const [users, setUsers] = useState<BackendUser[]>([]);
+  const [summary, setSummary] = useState<TeamSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const memberUsers = useMemo(
+    () => users.filter((u) => u.role !== 'manager'),
+    [users]
+  );
 
   useEffect(() => {
-    fetch('/api/team/summary')
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to load');
-        return res.json();
+    Promise.all([fetch('/api/users'), fetch('/api/team/summary')])
+      .then(async ([usersRes, summaryRes]) => {
+        const usersData = await usersRes.json().catch(() => []);
+        const summaryData = await summaryRes.json().catch(() => []);
+
+        setUsers(Array.isArray(usersData) ? usersData : []);
+        setSummary(Array.isArray(summaryData) ? summaryData : []);
       })
-      .then(setMembers)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
-  // Aggregates for the "KPI Cards"
-  const stats = useMemo(() => {
-    const totalLoad = members.reduce((acc, m) => acc + m.loadHoursNext7Days, 0);
-    const avgScore = members.length ? members.reduce((acc, m) => acc + m.workloadScore, 0) / members.length : 0;
-    const overloadedCount = members.filter(m => m.overloaded).length;
-    return { totalLoad, avgScore, overloadedCount };
-  }, [members]);
+  const summaryByUserId = useMemo(() => {
+    const map = new Map<string, TeamSummary>();
+    for (const s of summary) {
+      map.set(s.id, s);
+    }
+    return map;
+  }, [summary]);
 
-  if (loading) return <div className="p-8 text-center animate-pulse text-gray-400">Loading Dashboard...</div>;
-  if (error) return <div className="p-4 bg-red-50 text-red-600 rounded-lg">{error}</div>;
+  const memberSummaries = useMemo(
+    () =>
+      memberUsers
+        .map((u) => summaryByUserId.get(u.id))
+        .filter((s): s is TeamSummary => Boolean(s)),
+    [memberUsers, summaryByUserId]
+  );
+
+  const averageWorkloadPct = useMemo(() => {
+    if (memberSummaries.length === 0) return null;
+    const avg = memberSummaries.reduce((acc, u) => acc + u.workloadScore, 0) / memberSummaries.length;
+    return Math.round(avg * 100);
+  }, [memberSummaries]);
+
+  const totalLoadHours = useMemo(() => {
+    if (memberSummaries.length === 0) return null;
+    return memberSummaries.reduce((acc, u) => acc + u.loadHoursNext7Days, 0);
+  }, [memberSummaries]);
+
+  const overloadedUsers = useMemo(() => {
+    if (memberSummaries.length === 0) return null;
+    return memberSummaries.filter((u) => u.overloaded).length;
+  }, [memberSummaries]);
+
+  async function addMember() {
+    const name = prompt('New member name:');
+    if (!name) return;
+
+    const email = prompt('New member email:');
+    if (!email) return;
+
+    const password = prompt('Temporary password:');
+    if (!password) return;
+
+    const roleInput = (prompt('Role (member or manager):', 'member') ?? 'member').toLowerCase();
+    const role = roleInput === 'manager' ? 'manager' : 'member';
+
+    setAddingMember(true);
+    try {
+      const res = await fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, role }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error ?? 'Failed to add member');
+        return;
+      }
+
+      alert('Member added');
+      window.location.reload();
+    } finally {
+      setAddingMember(false);
+    }
+  }
 
   return (
-    <div className="p-6 bg-[#F8FAFC] min-h-screen space-y-6">
+    <div className="bg-[#F8FAFC] min-h-screen p-8 space-y-8">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-slate-800">Team Workload Overview</h1>
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
-          + Add Member
-        </button>
-      </div>
-
-      {/* KPI Cards Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-blue-50 rounded-xl text-blue-600"><Users size={20} /></div>
-            <div>
-              <p className="text-sm text-slate-500 font-medium">Total Members</p>
-              <h3 className="text-2xl font-bold">{members.length}</h3>
-            </div>
-          </div>
+      <div className="max-w-7xl mx-auto flex justify-between items-end">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Team Intelligence</h1>
+          <p className="text-slate-500 mt-1 font-medium">Real-time capacity and ML-predicted bottlenecks.</p>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-amber-50 rounded-xl text-amber-600"><Clock size={20} /></div>
-            <div>
-              <p className="text-sm text-slate-500 font-medium">Total Weekly Load</p>
-              <h3 className="text-2xl font-bold">{stats.totalLoad.toFixed(1)}h</h3>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-red-50 rounded-xl text-red-600"><AlertTriangle size={20} /></div>
-            <div>
-              <p className="text-sm text-slate-500 font-medium">Overloaded Staff</p>
-              <h3 className="text-2xl font-bold text-red-600">{stats.overloadedCount}</h3>
-            </div>
-          </div>
+        <div className="flex gap-3">
+          <button className="bg-white border border-slate-200 text-slate-600 px-5 py-2.5 rounded-2xl font-bold text-sm shadow-sm hover:bg-slate-50 transition">Export PDF</button>
+          <button
+            onClick={addMember}
+            disabled={addingMember}
+            className="bg-emerald-600 text-white px-5 py-2.5 rounded-2xl font-bold text-sm shadow-lg shadow-emerald-200 hover:bg-emerald-700 transition disabled:opacity-60"
+          >
+            {addingMember ? 'Adding...' : 'Add Member'}
+          </button>
+          <button className="bg-blue-600 text-white px-5 py-2.5 rounded-2xl font-bold text-sm shadow-lg shadow-blue-200 hover:bg-blue-700 transition">Update Availability</button>
         </div>
       </div>
 
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Load Distribution Chart (Tailwind-style Bars) */}
-        <div className="lg:col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-          <h2 className="font-bold text-slate-800 mb-4">Workload Distribution</h2>
-          <div className="space-y-4">
-            {members.slice(0, 5).map(m => (
-              <div key={m.id}>
-                <div className="flex justify-between text-xs font-medium mb-1">
-                  <span>{m.name}</span>
-                  <span>{Math.round((m.loadHoursNext7Days / m.availableHoursNext7Days) * 100)}%</span>
-                </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div 
-                    className={`h-full rounded-full transition-all duration-500 ${m.overloaded ? 'bg-red-500' : 'bg-blue-500'}`}
-                    style={{ width: `${Math.min((m.loadHoursNext7Days / m.availableHoursNext7Days) * 100, 100)}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+      {/* KPI Cards */}
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-100 flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Avg Workload</p>
+            {averageWorkloadPct === null ? (
+              <h3 className="text-3xl font-bold text-slate-900">{memberUsers.length}<span className="text-sm text-slate-300"> users</span></h3>
+            ) : (
+              <h3 className="text-3xl font-bold text-slate-900">{averageWorkloadPct}<span className="text-lg text-slate-300">%</span></h3>
+            )}
+          </div>
+          <div className="p-3 bg-emerald-50 rounded-2xl"><IconTrendingUp /></div>
+        </div>
+        <div className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-100 flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Load Next 7 Days</p>
+            {totalLoadHours === null ? (
+              <h3 className="text-3xl font-bold text-slate-900">{memberUsers.length}<span className="text-sm text-slate-300"> members</span></h3>
+            ) : (
+              <h3 className="text-3xl font-bold text-slate-900">{totalLoadHours.toFixed(1)}<span className="text-sm text-slate-300">h</span></h3>
+            )}
+          </div>
+          <div className="p-3 bg-blue-50 rounded-2xl">
+             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-500"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18"/><path d="M9 21V9"/></svg>
           </div>
         </div>
-
-        {/* Detailed Table Section */}
-        <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-          <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-            <h2 className="font-bold text-slate-800">Team Details</h2>
-            <button className="text-blue-600 text-sm font-semibold">View All</button>
+        <div className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-100 flex items-center justify-between ring-2 ring-rose-500/10">
+          <div>
+            <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-1">Burnout Risk</p>
+            {overloadedUsers === null ? (
+              <h3 className="text-3xl font-bold text-rose-600">- <span className="text-sm font-medium text-rose-400">No summary</span></h3>
+            ) : (
+              <h3 className="text-3xl font-bold text-rose-600">{overloadedUsers} <span className="text-sm font-medium text-rose-400">Users</span></h3>
+            )}
           </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-slate-400 text-left border-b border-slate-50">
-                <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">Member</th>
-                <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">Role</th>
-                <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">Status</th>
-                <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px] text-right">Score</th>
-                <th className="px-6 py-4"></th>
+          <div className="p-3 bg-rose-50 rounded-2xl"><IconAlert /></div>
+        </div>
+      </div>
+
+      {/* Team Table */}
+      <div className="max-w-7xl mx-auto bg-white rounded-[32px] shadow-xl shadow-slate-200/50 border border-slate-50 overflow-hidden">
+        <table className="w-full text-left">
+          <thead>
+            <tr className="bg-slate-50/50 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <th className="px-8 py-5">Team Member</th>
+              <th className="px-4 py-5">Role</th>
+              <th className="px-4 py-5 text-center">Capacity</th>
+              <th className="px-4 py-5 text-center">Workload Score</th>
+              <th className="px-8 py-5 text-right">Profile</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-50">
+            {loading && (
+              <tr>
+                <td colSpan={5} className="px-8 py-6 text-sm text-slate-500">
+                  Loading team members...
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50">
-              {members.map((m) => (
-                <tr key={m.id} className="hover:bg-slate-50 transition">
-                  <td className="px-6 py-4">
-                    <div className="font-semibold text-slate-700">{m.name}</div>
-                    <div className="text-xs text-slate-400">{m.email}</div>
+            )}
+            {!loading && memberUsers.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-8 py-6 text-sm text-slate-500">
+                  No team members found.
+                </td>
+              </tr>
+            )}
+            {memberUsers.map((u) => {
+              const s = summaryByUserId.get(u.id);
+              const workloadScore = s?.workloadScore ?? 0;
+              const overloaded = s?.overloaded ?? false;
+              const capacityPct = Math.max(0, Math.min(100, Math.round(workloadScore * 100)));
+              return (
+                <tr key={u.id} className="hover:bg-slate-50/80 transition-colors group">
+                  <td className="px-8 py-6">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-slate-200 border-2 border-white shadow-sm flex items-center justify-center text-xs font-bold text-slate-600">
+                        {u.name.slice(0, 2).toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-800">{u.name}</p>
+                        <p className="text-xs text-slate-400">{u.email}</p>
+                      </div>
+                    </div>
                   </td>
-                  <td className="px-6 py-4 text-slate-600">{m.role}</td>
-                  <td className="px-6 py-4">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
-                      m.overloaded ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'
-                    }`}>
-                      {m.overloaded ? 'Overloaded' : 'Optimal'}
+                  <td className="px-4 py-6 text-sm font-medium text-slate-600">{u.role}</td>
+                  <td className="px-4 py-6">
+                    <div className="w-24 h-2 bg-slate-100 rounded-full mx-auto overflow-hidden">
+                      <div className={`h-full ${overloaded ? 'bg-rose-500' : 'bg-blue-500'}`} style={{ width: `${capacityPct}%` }} />
+                    </div>
+                  </td>
+                  <td className="px-4 py-6 text-center">
+                    <span className={`px-2 py-1 rounded-lg text-[10px] font-black ${overloaded ? 'bg-rose-50 text-rose-600' : 'bg-purple-50 text-purple-600'}`}>
+                      {workloadScore.toFixed(2)}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right font-mono font-bold text-slate-700">
-                    {m.workloadScore.toFixed(2)}
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <Link href={`/users/${m.id}`} className="text-slate-300 hover:text-blue-600 transition">
-                      <ChevronRight size={18} />
+                  <td className="px-8 py-6 text-right">
+                    <Link href={`/users/${u.id}`} className="text-slate-300 group-hover:text-blue-600 transition-colors">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m9 18 6-6-6-6"/></svg>
                     </Link>
                   </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   );

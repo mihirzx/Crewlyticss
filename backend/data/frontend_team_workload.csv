@@ -1,0 +1,26 @@
+employee_id,team_member,available_hours,assigned_hours,load_ratio,overload_risk,burnout_score_rule,burnout_level_rule,predicted_risk_probability,predicted_risk_class,skills,due_48h_tasks
+1,Employee 1,30.0,30.7,1.0233,High,70,HIGH,0.2541,LOW_RISK,"backend, python",3
+2,Employee 2,42.0,46.2,1.1,High,78,HIGH,0.4816,HIGH_RISK,"data, api",3
+3,Employee 3,40.0,66.7,1.6675,High,100,HIGH,0.9925,HIGH_RISK,"python, react",3
+4,Employee 4,40.0,47.6,1.19,High,48,MEDIUM,0.559,HIGH_RISK,"api, data",1
+5,Employee 5,30.0,45.5,1.5167,High,88,HIGH,0.9659,HIGH_RISK,"api, python",1
+6,Employee 6,40.0,42.5,1.0625,High,60,MEDIUM,0.2177,LOW_RISK,"frontend, backend",2
+7,Employee 7,35.0,31.5,0.9,Medium,20,LOW,0.0447,LOW_RISK,"frontend, data",0
+8,Employee 8,42.0,25.3,0.6024,Low,25,LOW,0.003,LOW_RISK,"frontend, react",1
+9,Employee 9,35.0,20.6,0.5886,Low,30,LOW,0.006,LOW_RISK,"qa, frontend",1
+10,Employee 10,38.0,47.3,1.2447,High,95,HIGH,0.7964,HIGH_RISK,"api, qa",2
+11,Employee 11,38.0,53.5,1.4079,High,100,HIGH,0.9707,HIGH_RISK,"qa, api",8
+12,Employee 12,38.0,39.3,1.0342,High,53,MEDIUM,0.3337,LOW_RISK,"api, react",2
+13,Employee 13,42.0,17.4,0.4143,Low,10,LOW,0.0003,LOW_RISK,"data, python",0
+14,Employee 14,42.0,43.5,1.0357,High,55,MEDIUM,0.531,HIGH_RISK,"devops, frontend",0
+15,Employee 15,35.0,29.3,0.8371,Low,35,MEDIUM,0.0565,LOW_RISK,"backend, devops",1
+16,Employee 16,32.0,21.4,0.6687,Low,45,MEDIUM,0.0145,LOW_RISK,"backend, python",1
+17,Employee 17,32.0,38.9,1.2156,High,100,HIGH,0.8443,HIGH_RISK,"backend, python",2
+18,Employee 18,32.0,14.5,0.4531,Low,5,LOW,0.0007,LOW_RISK,"python, react",1
+19,Employee 19,35.0,26.9,0.7686,Low,30,LOW,0.0099,LOW_RISK,"react, qa",0
+20,Employee 20,30.0,21.0,0.7,Low,25,LOW,0.0064,LOW_RISK,"python, qa",1
+21,Employee 21,32.0,22.7,0.7094,Low,5,LOW,0.0047,LOW_RISK,"frontend, data",1
+22,Employee 22,30.0,25.5,0.85,Medium,30,LOW,0.047,LOW_RISK,"frontend, python",1
+23,Employee 23,40.0,36.1,0.9025,Medium,55,MEDIUM,0.0986,LOW_RISK,"backend, python",1
+24,Employee 24,35.0,61.3,1.7514,High,93,HIGH,0.9935,HIGH_RISK,"python, frontend",4
+25,Employee 25,42.0,31.2,0.7429,Low,10,LOW,0.0065,LOW_RISK,"api, python",0
