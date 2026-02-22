@@ -23,6 +23,8 @@ model User {
   userSkills   UserSkill[]
   availabilityBlocks AvailabilityBlock[]
 
+  jiraConnection JiraConnection?
+
   @@map("users")
 }
 
@@ -57,6 +59,11 @@ model Task {
   dueDate         DateTime? @map("due_date")
   estimatedHours  Float     @map("estimated_hours")
   complexity      Int       // 1-5
+
+  externalSource  String?   @map("external_source") // "jira"
+  externalId      String?   @unique @map("external_id") // Jira issue id
+  externalKey     String?   @map("external_key") // ABC-123
+
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
@@ -87,4 +94,24 @@ model AvailabilityBlock {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("availability_blocks")
+}
+
+model JiraConnection {
+  id         String   @id @default(cuid())
+  userId     String   @unique @map("user_id")
+  baseUrl    String   @map("base_url")
+  email      String
+  apiToken   String   @map("api_token")
+  projectKey String?  @map("project_key")
+
+  lastImportedAt   DateTime? @map("last_imported_at")
+  lastImportCount  Int?      @map("last_import_count")
+  lastImportError  String?   @map("last_import_error")
+
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("jira_connections")
 }
