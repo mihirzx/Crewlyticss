@@ -1,0 +1,2 @@
+total_available_hours,blocked_hours,total_assigned_hours,over_capacity_hours,overloaded_count_before,overloaded_count_after,overload_hours_before,overload_hours_after,max_ratio_before,max_ratio_after,rule_high_count_before,rule_high_count_after,predicted_high_count_before,predicted_high_count_after,red_alert_count,yellow_alert_count,tasks_due_48h,potential_overload_change_hours,estimated_task_moves
+907.0,180.0,886.4,0.0,12,12,118.0,69.9,1.7514,1.4079,8,7,9,9,12,3,40,-48.1,6

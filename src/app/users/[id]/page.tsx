@@ -28,7 +28,7 @@ export default async function UserDetailPage({
 
   if (!user) notFound();
 
-  const skills = await prisma.skill.findMany({ orderBy: { name: 'asc' } });
+  const userSkills = user.userSkills.map((us) => us.skill);
 
   return (
     <div className="min-h-screen">
@@ -51,7 +51,7 @@ export default async function UserDetailPage({
       <main className="p-6">
         <UserDetailClient
           user={JSON.parse(JSON.stringify(user))}
-          skills={skills}
+          skills={userSkills}
         />
       </main>
     </div>

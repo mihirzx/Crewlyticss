@@ -1,207 +1,89 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
-interface Skill {
-  id: string;
-  name: string;
-}
+const IconTrendingUp = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>;
 
-interface Task {
+type Task = {
   id: string;
   title: string;
-  status: string;
-  dueDate: string | null;
-  estimatedHours: number;
-  complexity: number;
-  taskSkills: { skill: Skill }[];
-}
+  status?: string;
+  dueDate?: string | null;
+  complexity?: number;
+};
 
-interface AvailabilityBlock {
-  id: string;
-  startDateTime: string;
-  endDateTime: string;
-  type: string;
-}
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  userSkills: { skill: Skill }[];
-  ownedTasks: Task[];
-  availabilityBlocks: AvailabilityBlock[];
-}
-
-interface UserDetailClientProps {
-  user: User;
-  skills: Skill[];
-}
+type UserDetailClientProps = {
+  user: {
+    id: string;
+    name: string;
+    ownedTasks?: Task[];
+  };
+  skills: { id: string; name: string }[];
+};
 
 export function UserDetailClient({ user, skills }: UserDetailClientProps) {
-  const [tasks, setTasks] = useState<Task[]>(user.ownedTasks);
-  const [blocks, setBlocks] = useState<AvailabilityBlock[]>(user.availabilityBlocks);
-  const [workload, setWorkload] = useState<{
-    availableHours: number;
-    loadHours: number;
-    score: number;
-    overloaded: boolean;
-  } | null>(null);
-
-  useEffect(() => {
-    fetch(`/api/team/summary`)
-      .then((res) => res.json())
-      .then((summaries: { id: string; availableHoursNext7Days: number; loadHoursNext7Days: number; workloadScore: number; overloaded: boolean }[]) => {
-        const s = summaries.find((x) => x.id === user.id);
-        if (s) {
-          setWorkload({
-            availableHours: s.availableHoursNext7Days,
-            loadHours: s.loadHoursNext7Days,
-            score: s.workloadScore,
-            overloaded: s.overloaded,
-          });
-        }
-      })
-      .catch(() => {});
-  }, [user.id]);
-
-  async function addTask() {
-    const title = prompt('Task title:');
-    if (!title) return;
-    const res = await fetch('/api/tasks', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title,
-        ownerId: user.id,
-        status: 'todo',
-        estimatedHours: 1,
-        complexity: 1,
-      }),
-    });
-    if (res.ok) {
-      const t = await res.json();
-      setTasks((prev) => [t, ...prev]);
-    }
-  }
-
-  async function deleteTask(taskId: string) {
-    if (!confirm('Delete this task?')) return;
-    const res = await fetch(`/api/tasks/${taskId}`, { method: 'DELETE' });
-    if (res.ok) {
-      setTasks((prev) => prev.filter((t) => t.id !== taskId));
-    }
-  }
-
-  async function addAvailability() {
-    const startStr = prompt('Start (YYYY-MM-DDTHH:mm):');
-    const endStr = prompt('End (YYYY-MM-DDTHH:mm):');
-    const type = prompt('Type (work or pto):') ?? 'work';
-    if (!startStr || !endStr) return;
-    const res = await fetch('/api/availability', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId: user.id,
-        startDateTime: new Date(startStr).toISOString(),
-        endDateTime: new Date(endStr).toISOString(),
-        type: type === 'pto' ? 'pto' : 'work',
-      }),
-    });
-    if (res.ok) {
-      const b = await res.json();
-      setBlocks((prev) => [...prev, b].sort((a, b) => new Date(a.startDateTime).getTime() - new Date(b.startDateTime).getTime()));
-    }
-  }
-
-  async function deleteBlock(blockId: string) {
-    if (!confirm('Delete this block?')) return;
-    const res = await fetch(`/api/availability/${blockId}`, { method: 'DELETE' });
-    if (res.ok) {
-      setBlocks((prev) => prev.filter((b) => b.id !== blockId));
-    }
-  }
+  const tasks = user.ownedTasks ?? [];
 
   return (
-    <div className="space-y-8">
-      <section>
-        <h2 className="text-lg font-medium mb-2">Workload</h2>
-        {workload ? (
-          <div className="flex gap-6">
-            <span>Available: {workload.availableHours.toFixed(1)} hrs</span>
-            <span>Load: {workload.loadHours.toFixed(1)} hrs</span>
-            <span>Score: {workload.score.toFixed(2)}</span>
-            {workload.overloaded && (
-              <span className="text-red-600 font-medium">Overloaded</span>
-            )}
+    <div className="bg-[#F8FAFC] min-h-screen p-8">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div className="lg:col-span-1 space-y-6">
+          <div className="bg-white p-8 rounded-[32px] shadow-xl shadow-slate-200/50 border border-slate-50 text-center">
+            <div className="w-24 h-24 bg-slate-100 rounded-[24px] mx-auto mb-4 border-4 border-white shadow-inner flex items-center justify-center text-3xl font-bold text-slate-300">
+              {user.name.slice(0, 2).toUpperCase()}
+            </div>
+            <h2 className="text-xl font-bold text-slate-900">{user.name}</h2>
+            <p className="text-sm font-medium text-slate-400 mb-6">Team Member</p>
           </div>
-        ) : (
-          <p className="text-gray-500">Loading...</p>
-        )}
-      </section>
 
-      <section>
-        <div className="flex justify-between items-center mb-2">
-          <h2 className="text-lg font-medium">Tasks</h2>
-          <button
-            onClick={addTask}
-            className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
-          >
-            Add Task
-          </button>
+          <div className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-50">
+            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Core Skills</h4>
+            <div className="flex flex-wrap gap-2">
+              {skills.length > 0 ? (
+                skills.slice(0, 8).map((skill) => (
+                  <span key={skill.id} className="px-3 py-1 bg-slate-50 text-slate-600 rounded-xl text-xs font-bold border border-slate-100">
+                    {skill.name}
+                  </span>
+                ))
+              ) : (
+                <span className="text-sm text-slate-400">No skills listed</span>
+              )}
+            </div>
+          </div>
         </div>
-        <ul className="border border-gray-200 rounded-lg divide-y">
-          {tasks.map((t) => (
-            <li key={t.id} className="flex justify-between items-center px-4 py-2">
-              <Link
-                href={`/tasks/${t.id}`}
-                className="text-blue-600 hover:underline"
-              >
-                {t.title}
-              </Link>
-              <span className="text-gray-500 text-sm">
-                {t.status} • {t.estimatedHours}h • complexity {t.complexity}
-              </span>
-              <button
-                onClick={() => deleteTask(t.id)}
-                className="text-red-600 text-sm hover:underline"
-              >
-                Delete
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
 
-      <section>
-        <div className="flex justify-between items-center mb-2">
-          <h2 className="text-lg font-medium">Availability Blocks</h2>
-          <button
-            onClick={addAvailability}
-            className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
-          >
-            Add Block
-          </button>
+        <div className="lg:col-span-3 space-y-6">
+          <div className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-50">
+            <h3 className="text-lg font-bold text-slate-900 mb-6">Assigned Tasks</h3>
+            <div className="space-y-4">
+              {tasks.length === 0 && (
+                <p className="text-sm text-slate-500">No tasks assigned.</p>
+              )}
+
+              {tasks.map((task) => (
+                <div key={task.id} className="flex items-center justify-between p-5 bg-slate-50/50 rounded-2xl hover:bg-slate-50 transition border border-transparent hover:border-slate-100">
+                  <div className="flex items-center gap-4">
+                    <div className="w-2 h-10 bg-blue-500 rounded-full" />
+                    <div>
+                      <Link href={`/tasks/${task.id}`} className="font-bold text-slate-800 text-sm hover:text-blue-700 hover:underline">
+                        {task.title}
+                      </Link>
+                      <p className="text-xs text-slate-400 font-medium">
+                        {task.status ? task.status.replace(/_/g, ' ') : 'UNKNOWN'}
+                        {task.complexity ? ` • Complexity ${task.complexity}/5` : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <button className="p-2 text-slate-300 hover:text-blue-600 transition" aria-label="View task details">
+                    <IconTrendingUp />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-        <ul className="border border-gray-200 rounded-lg divide-y">
-          {blocks.map((b) => (
-            <li key={b.id} className="flex justify-between items-center px-4 py-2">
-              <span>
-                {new Date(b.startDateTime).toLocaleString()} –{' '}
-                {new Date(b.endDateTime).toLocaleString()} ({b.type})
-              </span>
-              <button
-                onClick={() => deleteBlock(b.id)}
-                className="text-red-600 text-sm hover:underline"
-              >
-                Delete
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      </div>
     </div>
   );
 }
+
