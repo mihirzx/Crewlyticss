@@ -1,4 +1,4 @@
-# Availability + Task Reassignment Hub
+# Crewlytics
 
 MVP web app for managers to see team capacity and workload, detect overloaded employees, and get task reassignment suggestions based on skills and availability.
 
